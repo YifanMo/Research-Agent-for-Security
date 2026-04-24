@@ -1,0 +1,103 @@
+domain_id: security_detection
+display_name: Security, Dependability, and Information Forensics
+parent_domain: security
+
+experiment_paradigm: comparison
+condition_terminology:
+  baseline: baseline security system
+  proposed: proposed defense / forensic method
+  variant: ablation or threat variant
+  input: dataset / trace / artifact corpus
+  metric: FPR / FNR / ROC-AUC / PR-AUC / F1 / latency / overhead
+
+typical_file_structure:
+  config.py: "Threat model, dataset paths, split policy, thresholds, and reporting settings"
+  data.py: "Leakage-safe data loading, normalization, and feature extraction"
+  model.py: "Defense/detector/forensic model implementation"
+  evaluate.py: "Security metrics, per-class metrics, latency, overhead, and robustness checks"
+  main.py: "Entry point: load -> split -> train -> evaluate -> report"
+
+entry_point: main.py
+
+core_libraries:
+  - scikit-learn
+  - numpy
+  - pandas
+
+docker_image: researchclaw/sandbox-security:latest
+gpu_required: false
+
+pip_packages:
+  - scikit-learn
+  - numpy
+  - pandas
+  - matplotlib
+  - xgboost
+
+metric_types:
+  - scalar
+  - confusion_matrix
+  - table
+  - learning_curve
+
+standard_baselines:
+  - Random Forest
+  - XGBoost
+  - SVM
+  - Isolation Forest
+  - One-Class SVM
+  - Logistic Regression
+  - Autoencoder
+  - Threshold / signature baseline
+
+evaluation_protocol: "Use leakage-safe time/host/session splits when possible. Report FPR, FNR, precision, recall, F1, ROC-AUC/PR-AUC, confusion matrices, latency, resource overhead, robustness/evasion results, and threshold sensitivity."
+statistical_tests:
+  - paired_t_test
+  - mcnemar_test
+  - bootstrap_ci
+  - wilcoxon_signed_rank
+
+github_search_terms:
+  - intrusion detection python
+  - network anomaly detection
+  - malware classification sklearn
+  - phishing detection benchmark
+  - security forensics machine learning
+
+paper_keywords:
+  - IEEE TDSC
+  - IEEE TIFS
+  - threat model
+  - security evaluation
+  - intrusion detection
+  - anomaly detection
+  - network security
+  - malware analysis
+  - information forensics
+  - dependable secure computing
+  - adversarial evasion
+
+dataset_guidance: |
+  Security journal dataset guidance for TDSC/TIFS:
+  - Prefer local or public real-world datasets when available. Examples by topic include CIC-IDS2017/CSE-CIC-IDS2018, UNSW-NB15, TON_IoT, IoT-23, CTU-13, MAWI/CAIDA traces where permitted, EMBER, Drebin, AndroZoo with license approval, PhishTank/OpenPhish, and domain-specific forensic corpora.
+  - Use synthetic data only for controlled stress tests, ablations, privacy-safe examples, or when no real dataset is locally available. Mark synthetic-only evidence as limited.
+  - Define the threat/system model before choosing data: assets, attacker capability, defender observations, trust boundaries, assumptions, and non-goals.
+  - Use leakage-safe splits: time-based, host-based, app-family-based, campaign-based, user/session-based, or corpus-disjoint splits as appropriate. Avoid random row splits when they leak artifacts.
+  - Preserve realistic class imbalance and report threshold sensitivity. Include FPR and FNR because false alarms and misses both matter operationally.
+  - Report dataset statistics, preprocessing, missing-data handling, redaction/sanitization, licensing constraints, and reproducibility limits.
+
+code_generation_hints: |
+  Security journal code expectations:
+  1. Load local/public data when configured; otherwise generate clearly labeled synthetic stress-test data.
+  2. Implement leakage-safe splits and document the split key.
+  3. Train baselines and proposed methods on identical splits.
+  4. Evaluate FPR, FNR, precision, recall, F1, ROC-AUC/PR-AUC, confusion matrix, latency, and overhead.
+  5. Add robustness/evasion or distribution-shift checks when the threat model requires them.
+  6. Output machine-readable results.json plus tables/plots suitable for a TDSC/TIFS manuscript.
+
+result_analysis_hints: |
+  Analyze results as a security/dependability journal reviewer would:
+  - Treat low FPR at useful recall as a first-class claim, not a secondary metric.
+  - Separate average performance from worst-case attack families, deployment regimes, and threshold choices.
+  - Check whether gains survive leakage-safe splits, class imbalance, and plausible evasion or distribution shift.
+  - Discuss operational cost: latency, resource overhead, alert volume, privacy/redaction limits, and safe artifact release.

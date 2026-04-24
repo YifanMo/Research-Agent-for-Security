@@ -1,0 +1,109 @@
+domain_id: security_program_analysis
+display_name: Program Analysis for Security
+parent_domain: security
+
+experiment_paradigm: evidence_validation
+condition_terminology:
+  baseline: comparator analyzer / rule set
+  proposed: proposed program analysis
+  variant: semantic ablation
+  input: program corpus / vulnerable-fixed pair / smart contract set
+  metric: evidence field, not ranking score
+
+typical_file_structure:
+  config.py: "Threat model, vulnerability class, corpus paths, oracle definitions, and analysis options"
+  corpus.py: "Program corpus loading, vulnerable/fixed pairing, benchmark labels, and metadata"
+  frontend.py: "Parser or loader for source, bytecode, AST, CFG, or project facts"
+  analysis.py: "Core program analysis: CFG/ICFG, data-flow, taint, alias, symbolic, or rule logic"
+  validate.py: "Oracle validation, patch/exploit/test comparison, manual triage schema, and false-positive labeling"
+  main.py: "Entry point: load corpus -> build facts -> run analysis -> validate findings -> emit evidence"
+
+entry_point: main.py
+
+core_libraries:
+  - ast
+  - json
+  - pathlib
+  - networkx
+  - z3-solver
+  - tree-sitter
+
+docker_image: researchclaw/sandbox-security:latest
+gpu_required: false
+
+pip_packages:
+  - networkx
+  - z3-solver
+  - tree-sitter
+  - pyyaml
+
+metric_types:
+  - scalar
+  - table
+  - structured
+
+standard_baselines:
+  - CodeQL query or closest local equivalent
+  - Semgrep rule or closest local equivalent
+  - Joern / Code Property Graph query
+  - angr or symbolic execution comparator
+  - SVF / WALA / Soot / Infer style data-flow comparator
+  - Slither / Mythril / Echidna / Foundry test comparator for smart contracts
+  - Manual audit or patch/exploit oracle
+
+evaluation_protocol: "Evaluate security claims with program-analysis evidence: vulnerable/fixed pairs, benchmark labels, CVE/advisory patches, exploit-triggering tests, taint/path traces, symbolic constraints, slices, manual triage, false positives, missed oracle cases, timeout/memory failures, and scalability by program size. Do not collapse evidence into a composite score."
+statistical_tests:
+  - bootstrap_ci_for_counts_if_randomized
+  - mcnemar_test_for_paired_detection_when_applicable
+  - descriptive_evidence_tables
+
+github_search_terms:
+  - static analysis security python
+  - taint analysis vulnerability detection
+  - symbolic execution vulnerability detection
+  - program analysis smart contract security
+  - codeql security query
+  - semgrep security rules
+
+paper_keywords:
+  - program analysis
+  - static analysis
+  - dynamic analysis
+  - hybrid analysis
+  - taint analysis
+  - data-flow analysis
+  - control-flow graph
+  - call graph
+  - alias analysis
+  - symbolic execution
+  - abstract interpretation
+  - vulnerability detection
+  - smart contract security
+  - patch analysis
+  - exploit validation
+
+dataset_guidance: |
+  Program-analysis security corpus guidance:
+  - Prefer real programs, smart contracts, vulnerable/fixed pairs, CVE/advisory-linked repositories, benchmark suites, or project-provided code corpora.
+  - Good corpus families include NIST SARD/Juliet, OWASP Benchmark, DroidBench, LAVA-M, CGC, SV-COMP safety tasks, real CVE patches, Slither/Echidna/Foundry smart-contract test suites, and local audited project code when available.
+  - Synthetic programs are acceptable only as minimal witnesses, unit tests for semantic rules, or controlled stress cases.
+  - Define the vulnerability class and threat model before selecting programs.
+  - Preserve oracle provenance: benchmark label, patch, exploit/test, advisory, manual audit note, or fixed/vulnerable pair.
+  - Report unsupported language features, library/environment model gaps, path explosion, solver timeout, native code, reflection/dynamic dispatch, and incomplete specifications.
+
+code_generation_hints: |
+  Program-analysis security code expectations:
+  1. Implement a real analysis pipeline: frontend/parser, IR/fact extraction, analysis logic, validation, and evidence export.
+  2. Prefer deterministic analysis over ML classifiers unless the hypothesis explicitly requires learning.
+  3. Emit findings with evidence: source/sink, path or slice, constraints, relevant code locations, oracle link, and triage status.
+  4. Use SARIF-like JSON or structured results.json; raw alert counts are not enough.
+  5. Include vulnerable/fixed or positive/negative fixtures that exercise the analysis logic.
+  6. Keep assumptions explicit: path sensitivity, context sensitivity, alias precision, library models, solver timeout, and unsupported constructs.
+
+result_analysis_hints: |
+  Analyze results as a program-analysis security reviewer:
+  - Start from each security claim and inspect the evidence artifact that supports it.
+  - Distinguish confirmed vulnerabilities from warnings, false positives, missed oracle cases, and untriaged alerts.
+  - Explain semantic root causes: taint propagation, aliasing, path feasibility, sanitization, call graph precision, transaction sequence, or environment modeling.
+  - Evaluate ablations by the evidence they remove or introduce, not by a composite score.
+  - Discuss scalability and failure modes as validity evidence: timeout, memory, path explosion, unsupported syntax, incomplete models.
